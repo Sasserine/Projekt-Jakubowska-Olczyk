@@ -1,0 +1,13 @@
+PRZYKLAD
+w artykule wspomniane jest modelowanie bezrobocia więc proszę bardzo:
+w dolnośląskim mamy ~1.4 mln pracujących
+w dolnośląskim mamy 30 powiatów; weźmy sobie dowolne 6 z nich
+średnio mamy 46tys pracujących i 2tys bezrobotnych
+
+w podejściu klasycznym zakładamy, ze próbka tych powiatow odzwierciedla stan województwa -> skoro średnio mamy 2 tys. bezrobotnych per powiat, to razem mamy ich 60tys
+w podejściu superpopulacyjnym zakładamy, że nasza populacja Dolnego Śląska jest tylko próbką z superpopulacji -> mamy nadzbiór nieskonczenie wszystkich województw z 30 powiatami
+na bazie info z 6 powiatów tworzymy model regresji Y= betaX + eps (u nas y to bezrobotni, x to pracujący, beta to stopa bezrobocia) będący modelem superpopulacji i przewidujemy y dla pozostałych 90 powiatów
+
+stopa bezrobocia zatem to ~4.5% (średnie 2 tys bezrobocia / średnie 46 pracujących), która obowiązuje dla całego województwa -> oznacza to, że bezrobotnych jest ~63tys
+
+największa różnica jest tutaj przy zabawie statystycznej -> dla superpopulacji mamy model regresji, więc możemy wyznaczać dokładne wartości np. przedziałów ufności ze wzorów; dla klasycznego liczymy wartości z próby
