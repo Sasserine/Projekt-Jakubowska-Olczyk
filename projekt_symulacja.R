@@ -1,9 +1,12 @@
+library(parallel)
+set.seed(67)
+
 N <- 20
 n <- 8
 b <- n - 1 
 alpha <- 0.05
 
-bootstrap_sim <- function(X, X_dash, mu_N, N, n, b, alpha = 0.05, B = 200)
+bootstrap_sim <- function(X, X_dash, mu_N, N, n, b, alpha, B)
 {
   boot_statistic <- numeric()
   
@@ -24,52 +27,70 @@ bootstrap_sim <- function(X, X_dash, mu_N, N, n, b, alpha = 0.05, B = 200)
   return(c(I_length, Is_mu_N))
 }
 
-simulation <- function(N, n, alpha = 0.05, distribution = "normal", M = 100, m = 100)
+one_sim <- function(i, N, n, b, alpha, distribution = "normal", m, B)
 {
-  I_length_mean <- numeric()
-  Is_mu_N_mean <- numeric()
-  I_length_mean_boot <- numeric()
-  Is_mu_N_mean_boot <- numeric()
-  
-  for(i in 1:M)
-  {
+  if (distribution == "normal")
     Y <- rnorm(N, 0, 1)
-    mu_N <- mean(Y)
-    I_length <- numeric()
-    Is_mu_N <- numeric()
-    I_length_boot <- numeric()
-    Is_mu_N_boot <- numeric()     
+  else
+    Y <- rnorm(N, 0, 1) ##### do zmiany
+  
+  mu_N <- mean(Y)
+  I_length <- numeric()
+  Is_mu_N <- numeric()
+  I_length_boot <- numeric()
+  Is_mu_N_boot <- numeric()
+  
+  for (j in 1:m)
+  {
+    index <- sample(c(1:N), n)
+    X <- Y[index]
+    X_dash <- mean(X)
+    s <- sd(X)
+    I_low <- X_dash - qt(1 - alpha / 2, df = n - 1) * s / sqrt(n)
+    I_up <- X_dash + qt(1 - alpha / 2, df = n - 1) * s / sqrt(n)
+    I_length[j] <- abs(I_up - I_low)
+    Is_mu_N[j] <- (mu_N <= I_up &&  mu_N >= I_low)
     
-    for (j in 1:m)
-    {
-      index <- sample(c(1:N), n)
-      X <- Y[index]
-      X_dash <- mean(X)
-      s <- sd(X)
-      I_low <- X_dash - qt(1-alpha/2, df = n-1) * s / sqrt(n)
-      I_up <- X_dash + qt(1-alpha/2, df = n-1) * s / sqrt(n)
-      I_length[j] <- abs(I_up - I_low)
-      Is_mu_N[j] <- (mu_N <= I_up &&  mu_N >= I_low)
-      
-      boot_results <- bootstrap_sim(X, X_dash, mu_N, N, n, b)
-      I_length_boot[j] <- boot_results[1]
-      Is_mu_N_boot[j] <- boot_results[2]
-    }
-    
-    I_length_mean[i] <- mean(I_length)
-    Is_mu_N_mean[i] <- mean(Is_mu_N)
-    
-    I_length_mean_boot[i] <- mean(I_length_boot)
-    Is_mu_N_mean_boot[i] <- mean(Is_mu_N_boot)
+    boot_results <- bootstrap_sim(X, X_dash, mu_N, N, n, b, alpha = alpha,B = B)
+    I_length_boot[j] <- boot_results[1]
+    Is_mu_N_boot[j] <- boot_results[2]
   }
+  
+  I_length_mean <- mean(I_length)
+  Is_mu_N_mean <- mean(Is_mu_N)
+  I_length_mean_boot <- mean(I_length_boot)
+  Is_mu_N_mean_boot <- mean(Is_mu_N_boot)
+  results <- c(I_length_mean, Is_mu_N_mean, 
+               I_length_mean_boot, Is_mu_N_mean_boot)
+  
+  return(results)
+}
+
+simulation <- function(N, n, b, alpha = 0.05, distribution = "normal", 
+                       M = 1000, m = 100, B = 1000)
+{
+  cores <- max(1, detectCores() - 1)
+  cl <- makeCluster(cores)
+  on.exit(stopCluster(cl))
+  clusterExport(cl, c("bootstrap_sim", "one_sim"))
+  clusterSetRNGStream(cl, 67)
+  wyniki <- do.call(rbind, parLapply(cl, 1:M, one_sim, N = N, n = n, b = b, 
+                           alpha = alpha, distribution = distribution, 
+                           m = m, B = B))
+  
+  I_length_mean <- wyniki[, 1]
+  Is_mu_N_mean <- wyniki[, 2]
+  I_length_mean_boot <- wyniki[, 3]
+  Is_mu_N_mean_boot <- wyniki[, 4]
   
   avg_I_length <- mean(I_length_mean)
   avg_Is_mu_N <- mean(Is_mu_N_mean)
-  
   avg_I_length_boot <- mean(I_length_mean_boot)
   avg_Is_mu_N_boot <- mean(Is_mu_N_mean_boot)
+  results <- c(avg_I_length, avg_Is_mu_N, avg_I_length_boot, avg_Is_mu_N_boot)
   
-  return(c(avg_I_length, avg_Is_mu_N, avg_I_length_boot, avg_Is_mu_N_boot))
+  return(results)
 }
 
-simulation(N, n, alpha)
+results <- simulation(N, n, b)
+results
