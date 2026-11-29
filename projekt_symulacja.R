@@ -1,4 +1,5 @@
 library(parallel)
+library(ggplot2)
 set.seed(67)
 
 bootstrap_sim <- function(X, X_dash, mu_N, N, n, b, alpha, B)
@@ -22,7 +23,7 @@ bootstrap_sim <- function(X, X_dash, mu_N, N, n, b, alpha, B)
   return(c(I_length, Is_mu_N))
 }
 
-one_sim <- function(N, n, b, alpha, distribution, B)
+one_sim <- function(i, N, n, b, alpha, distribution, B)
 {
   if (distribution == "normal")
     Y <- rnorm(N, 0, 1)
@@ -78,26 +79,26 @@ simulation <- function(cl, N, n, alpha = 0.05, distribution = "normal",
 }
 
 
-N <- seq(10, 100, by = 10)
-n <- seq(0.2, 0.8, by = 0.2)
+N <- c(seq(10, 100, by = 10) , seq(200, 1000, by = 100))
+n_percent <- seq(0.2, 0.8, by = 0.1)
 alpha <- 0.05
 distribution = "normal"
 
 cores <- max(1, detectCores() - 1)
 cl <- makeCluster(cores)
-on.exit(stopCluster(cl))
 clusterExport(cl, c("bootstrap_sim", "one_sim"))
 clusterSetRNGStream(cl, 67)
 
-vectors_array <- array(NA, c(length(N), length(n), 6))
-t_diff_length_matrix <- matrix(0, nrow = length(N), ncol = length(n))
-t_diff_mu_matrix <- matrix(0, nrow = length(N), ncol = length(n))
-tb_diff_length_matrix <- matrix(0, nrow = length(N), ncol = length(n))
-tb_diff_mu_matrix <- matrix(0, nrow = length(N), ncol = length(n))
+vectors_array <- array(NA, c(length(N), length(n_percent), 6))
+t_diff_length_matrix <- matrix(0, nrow = length(N), ncol = length(n_percent))
+t_diff_mu_matrix <- matrix(0, nrow = length(N), ncol = length(n_percent))
+tb_diff_length_matrix <- matrix(0, nrow = length(N), ncol = length(n_percent))
+tb_diff_mu_matrix <- matrix(0, nrow = length(N), ncol = length(n_percent))
 
 for (i in 1:length(N)) {
   for (j in 1:length(n)) {
-    results <- simulation(cl, N[i], round(n[j] * N[i]), alpha, distribution)
+    n <- round(n_percent[j] * N[i])
+    results <- simulation(cl, N[i], n, alpha, distribution)
     vectors_array[i, j, ] <- results
     t_diff_length_matrix[i, j] <- results[3] - results[1]
     t_diff_mu_matrix[i, j] <- results[4] - results[2]
@@ -108,16 +109,37 @@ for (i in 1:length(N)) {
 
 stopCluster(cl)
 
-results = c(t_diff_length_matrix, t_diff_mu_matrix, 
-            tb_diff_length_matrix, tb_diff_mu_matrix)
-res_name = c("t_diff_length_matrix", 't_diff_mu_matrix', 
+dir.create("wyniki", showWarnings = FALSE) 
+p <- list()
+results <- list(t_diff_length_matrix = t_diff_length_matrix,
+                t_diff_mu_matrix = t_diff_mu_matrix,
+                tb_diff_length_matrix = tb_diff_length_matrix,
+                tb_diff_mu_matrix = tb_diff_mu_matrix)
+res_name <- c("t_diff_length_matrix", "t_diff_mu_matrix", 
             "tb_diff_length_matrix", "tb_diff_mu_matrix")
+plot_name <- c("Długość przedziału tStudenta z poprawką minus długość klasycznego przedziału tStudenta",
+       "Prawdopodobieństwo pokrycia dla przedziału tStudenta z poprawką minus prawdopodobieństwo pokrycia dla przedziału tStudenta", 
+       "Długość przedziału tStudenta z poprawką minus długość przedziału bootstrapowego",
+       "Prawdopodobieństwo pokrycia dla przedziału tStudenta z poprawką minus prawdopodobieństwo pokrycia dla przedziału bootstrapowego")
+combinations <- expand.grid(N = N, n_percent = n_percent)
 write.csv2(vectors_array, file = 
              file.path("wyniki", "vectors_array.csv"), row.names = FALSE)
 for (i in 1:4) {
-  df <- as.data.frame(results[i])
-  colnames(df) <- round(n[j] * N[i])
-  cbind(N, df)
+  df <- as.data.frame(results[[i]])
+  colnames(df) <- n_percent
+  df <- cbind(N, df)
   write.csv2(df, file = 
              file.path("wyniki", paste(res_name[i], ".csv")), row.names = FALSE)
+  df_plot <- combinations
+  df_plot$results <- as.vector(results[[i]]) 
+  p[[i]] <- ggplot(df_plot, aes(x = N, y = n_percent, fill = results)) +
+    geom_tile(color = "pink") +
+    geom_text(aes(label = sprintf("%.4f", results)), size = 3) +
+    scale_x_continuous(breaks = N) +
+    scale_y_continuous(breaks = n_percent) +
+    scale_fill_gradient2(name = "Różnica długości", low = "deeppink3", mid = "white") +
+    labs(x = "N", y = "Udział n*N",
+         title = plot_name[i]) +
+    theme_minimal()
+  ggsave(file.path("wyniki", paste0(res_name[i], ".png")), p[[i]])
 }
