@@ -67,6 +67,12 @@ tests_sim <- function(N, n, delta, m, alpha = 0.05, mu_zero = 0, distribution = 
                           T.class_power = count_class / m,
                           T.fpc_power = count_fpc / m)
     
+    plot(results$delta, results$T.class_power, type = "b", col = "darkorchid4", pch = 16, ylim = c(0, 1), xlab = "delta", ylab = "Odsetek odrzuceń",
+         main = paste0("Rozkład wykładniczy, N = ", N, ", n = ", n))
+    points(results$delta, results$T.fpc_power, type = "b", pch = 16, col = "deeppink1")
+    abline(h = alpha, lty = 2, col = "gray50")
+    legend("top", legend = c("klasyczny t", "t z poprawką"),
+           col = c("darkorchid4", "deeppink1"), pch = c(16, 16), lty = 1, bty = "n")
   } else
   {
     count_wxn <- numeric(length(delta))
@@ -101,6 +107,13 @@ tests_sim <- function(N, n, delta, m, alpha = 0.05, mu_zero = 0, distribution = 
                           T.fpc_power = count_fpc / m,
                           W_power = count_wxn / m)
     
+    plot(results$delta, results$T.class_power, type = "b", col = "darkorchid4", pch = 16, ylim = c(0, 1), xlab = "delta", ylab = "Odsetek odrzuceń",
+         main = paste0("Rozkład standardowy normalny, N = ", N, ", n = ", n))
+    points(results$delta, results$T.fpc_power, type = "b", pch = 16, col = "deeppink1")
+    points(results$delta, results$W_power, type = "b", pch = 16, col = "darkslategray1")
+    abline(h = alpha, lty = 2, col = "gray50")
+    legend("top", legend = c("Klasyczny t", "t z poprawką", "Wilcoxon"),
+           col = c("darkorchid4", "deeppink1", "darkslategray1"), pch = c(16, 16, 16), lty = 1, bty = "n")
   }
   
   return(results)
@@ -110,26 +123,33 @@ tests_sim <- function(N, n, delta, m, alpha = 0.05, mu_zero = 0, distribution = 
 set.seed(123)
 delta <- c(-1, -0.5, 0, 0.5, 1)
 
+png("wykresy_normalny.png", width = 1400, height = 900, res = 120)
+par(mfrow = c(2, 2), mar = c(4.2, 4.6, 2.5, 1))
+
 results_normal_N_10 <- tests_sim(N=10, n = 8, delta = delta, m = 50000)
-results_normal_N_40 <- tests_sim(N=40, n = 8, delta = delta, m = 50000)
 results_normal_N_80 <- tests_sim(N=80, n = 8, delta = delta, m = 50000)
 results_normal_N_160 <- tests_sim(N=160, n = 8, delta = delta, m = 50000)
 results_normal_N_1000 <- tests_sim(N=1000, n = 8, delta = delta, m = 50000)
 
+
+dev.off()
+
 results_normal_N_10
-results_normal_N_40
 results_normal_N_80
 results_normal_N_160
 results_normal_N_1000
 
+png("wykresy_wykladniczy.png", width = 1400, height = 900, res = 120)
+par(mfrow = c(2, 2), mar = c(4.2, 4.6, 2.5, 1))
+
 results_exp_N_10 <- tests_sim(N=10, n = 8, delta = delta, m = 50000, distribution = "exponential")
-results_exp_N_40 <- tests_sim(N=40, n = 8, delta = delta, m = 50000, distribution = "exponential")
 results_exp_N_80 <- tests_sim(N=80, n = 8, delta = delta, m = 50000, distribution = "exponential")
 results_exp_N_160 <- tests_sim(N=160, n = 8, delta = delta, m = 50000, distribution = "exponential")
 results_exp_N_1000 <- tests_sim(N=1000, n = 8, delta = delta, m = 50000, distribution = "exponential")
 
+dev.off()
+
 results_exp_N_10
-results_exp_N_40
 results_exp_N_80
 results_exp_N_160
 results_exp_N_1000
