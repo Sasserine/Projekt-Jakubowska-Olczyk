@@ -14,7 +14,7 @@ Aby otrzymać wyniki na własnej maszynie, należy mieć skonfigurowane środowi
 
 - `parallel`,
 - `ggplot2`,
-- `gridExtra`
+- `gridExtra`.
 
 ## Postępowanie
 
