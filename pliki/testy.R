@@ -121,6 +121,7 @@ tests_sim <- function(N, n, delta, m, alpha = 0.05, mu_zero = 0, distribution = 
 set.seed(123)
 delta <- c(-1, -0.5, 0, 0.5, 1)
 m <- 50000
+dir.create("wyniki/testy", showWarnings = FALSE, recursive = TRUE)
 
 png("wyniki/testy/wykresy_normalny.png", width = 1400, height = 900, res = 120)
 par(mfrow = c(2, 2), mar = c(4.2, 4.6, 2.5, 1))

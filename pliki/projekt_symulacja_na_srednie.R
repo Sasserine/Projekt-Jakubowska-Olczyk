@@ -85,7 +85,7 @@ simulation <- function(cl, N, n, alpha = 0.05, distribution = "normal", M = 1000
 
 
 cores <- max(1, detectCores() - 1)
-dir.create("wyniki/srednie", showWarnings = FALSE)
+dir.create("wyniki/srednie", showWarnings = FALSE, recursive = TRUE)
 hist_name <- c("Rozkład średniej długości klasycznego przedziału\n tStudenta po m losowaniach",
                "Rozkład średniego prawdopodobieństwa pokrycia\n klasycznego przedziału tStudenta po m losowaniach",
                "Rozkład średniej długości przedziału tStudenta\n z poprawką po m losowaniach",
