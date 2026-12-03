@@ -51,6 +51,6 @@ Należy uruchomić lokalnie, w dowolnym katalogu, następujące pliki:
 
 Ze względu na użyte do symulacji Metod Monte Carlo wymagających odpowiedniego rzędu liczby powtórzeń, symulacje mogą potrwać stosunkowo długi czas. Jeżeli czas wykonania kodu ma większy priorytet niż dokładność symulacji, można zmienić następujące linijki kodu w odpowiednich plikach:
 
-- `projekt_symulacja.R` - należy zmienić w linijce 60 wartości domyślne parametrów `M` i `B` funkcji `simulation` przyjmując wartości mniejsze od zadanych przez autorki (`M` = 10000, `B` = 10000),
+- `projekt_symulacja.R` - należy zmienić w linijce 60 wartości domyślne parametrów `M` i `B` funkcji `simulation` przyjmując wartości mniejsze od zadanych przez autorki (`M` = 10000, `B` = 1000),
 - `projekt_symulacja_średnie.R` - należy zmienić w linijce 120 oraz 166 kod `results <- simulation(cl, N[i], n, alpha, distribution)` na `results <- simulation(cl, N[i], n, alpha, distribution, M, m, B)` przyjmując wartości `M`, `m` i `B` za mniejsze od zadanych przez autorki (`M` = 1000, `m` = 100, `B` = 1000),
 - `testy.R` - należy zmienić w linijkach 129-132 oraz 145-148 kod `results_exp_N_10 <- tests_sim(N=10, n = 8, delta = delta, m = 50000, distribution = "exponential")` na `results_exp_N_10 <- tests_sim(N=10, n = 8, delta = delta, m = m, distribution = "exponential", M)` zmieniając wartości `m` oraz przyjmując wartości za mniejsze od zadanych przez autorki (`m` = 50000, `M` = 50000)
