@@ -42,10 +42,11 @@ Należy uruchomić lokalnie, w dowolnym katalogu, następujące pliki:
   - zwraca wyniki związane z testami,
   - pliki z wynikami zostają umieszczone w katalogu _wyniki\testy_, który zostanie utworzony w tej samej lokalizacji, co skrypt,
   - zostają one wyeksportowane w odpowiednim formacie do następujących plików:
-    - `wykresy_normalny.png` - djęcie przedstawiające wiele wykresów liniowych odsetku odrzuceń w zależności od przyjętej wartości parametru delta dla rozkładu normalnego i danych wartości parametrów _N_ - wielkości populacji i _n_ wielkości próby,
-    - `wykresy_wykladniczy.png` - zdjęcie przedstawiające wiele wykresów liniowych odsetku odrzuceń w zależności od przyjętej wartości parametru delta dla rozkładu wykładniczego i danych wartości parametrów _N_ - wielkości populacji i _n_ wielkości próby.
+    - `wykresy_normalny.png` - zdjęcie przedstawiające wiele wykresów liniowych odsetku odrzuceń w zależności od przyjętej wartości parametru delta dla rozkładu normalnego i danych wartości parametrów _N_ - wielkości populacji i _n_ wielkości próby,
+    - `wykresy_wykladniczy.png` - zdjęcie przedstawiające wiele wykresów liniowych odsetku odrzuceń w zależności od przyjętej wartości parametru delta dla rozkładu wykładniczego i danych wartości parametrów _N_ - wielkości populacji i _n_ wielkości próby,
+    - `tabelki_wynikow.pdf` - dokument przedstawiający wynikowe tabelki odsetków odrzuceń w zależności od przyjętej wartości parametru delta dla rozkładu wykładniczego i danych wartości parametrów _N_ - wielkości populacji i _n_ wielkości próby.
 
-**Uwaga!** Ze względu na używanie pakietu `parallel` przed każdym uruchomieniem należy na wszelki wypadek wyczyścić pozostałe obiekty w środowisku RStudio. Ponadto w przypadku wcześniejszego przerwania kodu w trakcie jego wykonywania mogą wystąpić ostrzeżenia związane z niezamkniętymi klastrami.
+**Uwaga!** Ze względu na używanie pakietu `parallel` przed każdym uruchomieniem należy na wszelki wypadek wyczyścić pozostałe obiekty w środowisku RStudio. Ponadto w przypadku wcześniejszego przerwania kodu w trakcie jego wykonywania mogą wystąpić ostrzeżenia związane z niezamkniętymi klastrami, **również w przypadku uruchomienia innego pliku**. Należy wtedy uruchomić linijkę `stopCluster(cl)`.
 
 ### Czas symulacji
 
